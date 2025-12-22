@@ -1,24 +1,50 @@
-# README
+# Energy Dashboard
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A Rails application for tracking energy consumption and production across buildings, with the goal of achieving net zero.
 
-Things you may want to cover:
+## Features
 
-* Ruby version
+- **Net Zero Dashboard** - Track consumption vs production over time with interactive charts
+- **Usage Intensity** - Rank buildings by energy efficiency (kWh per sq ft or per occupant)
+- **Multi-meter Support** - Buildings can have multiple consumption and production meters
+- **Solar Tracking** - Monitor solar array production alongside consumption
 
-* System dependencies
+## Setup
 
-* Configuration
+```bash
+bundle install
+rails db:setup    # Creates database, runs migrations, and seeds example data
+```
 
-* Database creation
+## Running
 
-* Database initialization
+```bash
+bin/dev           # Starts Rails server with Tailwind CSS watcher
+```
 
-* How to run the test suite
+Visit `http://localhost:3000` and log in with:
+- **Username:** admin
+- **Password:** password
 
-* Services (job queues, cache servers, search engines, etc.)
+## Example Data
 
-* Deployment instructions
+The seed data includes a campus scenario with:
+- 10 buildings with varying sizes and operating hours
+- 3 solar arrays that come online progressively
+- 3 years of monthly readings (2022-2024)
+- Trajectory from 66% to 113% net zero offset
 
-* ...
+## Testing
+
+```bash
+bundle exec rspec
+```
+
+## Data Model
+
+| Model | Purpose |
+|-------|---------|
+| Account | Groups meters together |
+| Consumer | A building or facility with properties (sq ft, occupants) |
+| Meter | Tracks consumption, production, or bank credits |
+| Reading | Energy values with sign convention (negative=consumption, positive=production) |
