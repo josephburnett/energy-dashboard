@@ -1,0 +1,50 @@
+<%= form_with model: [meter, reading].compact, class: "space-y-6", data: { controller: "reading-form" } do |f| %>
+  <% if reading.errors.any? %>
+    <div class="bg-red-50 border border-red-200 rounded-md p-4">
+      <h3 class="text-sm font-medium text-red-800"><%= pluralize(reading.errors.count, "error") %> prohibited this reading from being saved:</h3>
+      <ul class="mt-2 list-disc list-inside text-sm text-red-700">
+        <% reading.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :timestamp, class: "block text-sm font-medium text-gray-700" %>
+    <%= f.datetime_local_field :timestamp, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+  </div>
+
+  <div class="bg-gray-50 rounded-md p-4">
+    <p class="text-sm text-gray-600 mb-4">Enter either an absolute value (dial reading) or a relative value (change). Only one is required.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <%= f.label :value_abs, "Absolute Value (dial reading)", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.number_field :value_abs, step: "0.0001", data: { reading_form_target: "valueAbs", action: "input->reading-form#toggleFields" }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :value_rel, "Relative Value (change)", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.number_field :value_rel, step: "0.0001", data: { reading_form_target: "valueRel", action: "input->reading-form#toggleFields" }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        <p class="mt-1 text-xs text-gray-500">Negative = consumption, Positive = production</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :who, class: "block text-sm font-medium text-gray-700" %>
+    <%= f.text_field :who, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+  </div>
+
+  <div>
+    <%= f.label :confidence, class: "block text-sm font-medium text-gray-700" %>
+    <%= f.number_field :confidence, step: "0.01", min: "0", max: "1", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+    <p class="mt-1 text-xs text-gray-500">0.0 to 1.0 (1.0 = fully confident)</p>
+  </div>
+
+  <div class="flex space-x-4">
+    <%= f.submit class: "bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 cursor-pointer" %>
+    <%= link_to "Cancel", reading.persisted? ? reading.meter : meter, class: "bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50" %>
+  </div>
+<% end %>

@@ -1,0 +1,39 @@
+<div class="bg-white shadow rounded-lg p-6 mb-6">
+  <h2 class="text-xl font-semibold mb-4 text-gray-900">Energy Flow Over Time</h2>
+
+  <% if data[:time_series][:consumption].any? { |_, v| v != 0 } || data[:time_series][:production].any? { |_, v| v != 0 } %>
+    <%= column_chart [
+      { name: "Consumption", data: data[:time_series][:consumption], color: "#ef4444" },
+      { name: "Production", data: data[:time_series][:production], color: "#22c55e" },
+      { name: "Bank", data: data[:time_series][:bank], color: "#3b82f6" }
+    ],
+    stacked: true,
+    library: {
+      scales: {
+        y: {
+          title: { display: true, text: 'kWh' }
+        }
+      }
+    } %>
+  <% else %>
+    <p class="text-gray-500 text-center py-8">No energy data available for the selected period.</p>
+  <% end %>
+</div>
+
+<div class="bg-white shadow rounded-lg p-6">
+  <h2 class="text-xl font-semibold mb-4 text-gray-900">Running Net Position</h2>
+
+  <% if data[:running_total].any? %>
+    <%= line_chart data[:running_total],
+      colors: ["#6366f1"],
+      library: {
+        scales: {
+          y: {
+            title: { display: true, text: 'Net kWh' }
+          }
+        }
+      } %>
+  <% else %>
+    <p class="text-gray-500 text-center py-8">No readings available for the selected period.</p>
+  <% end %>
+</div>

@@ -1,0 +1,32 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Readings for <%= @meter.name %></h1>
+      <p class="text-gray-500">Account: <%= link_to @meter.account.name, @meter.account, class: "text-blue-600 hover:text-blue-800" %></p>
+    </div>
+    <%= link_to "New Reading", new_meter_reading_path(@meter), class: "bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700" %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Value (Abs)</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Value (Rel)</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Calculated Rel</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Who</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Confidence</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200" id="readings_list">
+        <% @readings.each do |reading| %>
+          <%= render reading %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%= link_to "Back to Meter", @meter, class: "text-gray-600 hover:text-gray-900" %>
+</div>

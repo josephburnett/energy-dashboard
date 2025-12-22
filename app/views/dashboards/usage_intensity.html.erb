@@ -1,0 +1,88 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900">Usage Intensity Rankings</h1>
+  </div>
+
+  <%= turbo_frame_tag "intensity_filters" do %>
+    <%= form_with url: usage_intensity_dashboard_path, method: :get, data: { turbo_frame: "intensity_content" }, class: "bg-white shadow rounded-lg p-4 mb-6" do |f| %>
+      <div class="flex flex-wrap gap-4 items-end">
+        <div>
+          <%= f.label :property, "Intensity Metric", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :property,
+              options_for_select(@property_options.map { |p| [p.titleize, p] }, @selected_property),
+              {},
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :start_date, "From", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.date_field :start_date, value: @start_date, class: "mt-1 block rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :end_date, "To", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.date_field :end_date, value: @end_date, class: "mt-1 block rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.submit "Update", class: "bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2" %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= turbo_frame_tag "intensity_content" do %>
+    <% if @intensity_data.any? %>
+      <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <h2 class="text-xl font-semibold mb-4 text-gray-900">Intensity by Consumer</h2>
+        <%= bar_chart @intensity_data.map { |d| [d[:consumer].name, d[:intensity]] },
+          colors: ["#f59e0b"],
+          library: {
+            indexAxis: 'y',
+            scales: {
+              x: { title: { display: true, text: @intensity_data.first&.dig(:unit) || 'kWh/unit' } }
+            }
+          } %>
+      </div>
+
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Consumer</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Consumption (kWh)</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"><%= @selected_property.titleize %></th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Intensity</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @intensity_data.each_with_index do |data, index| %>
+              <tr class="<%= index.even? ? 'bg-white' : 'bg-gray-50' %>">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= index + 1 %></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <%= link_to data[:consumer].name, data[:consumer], class: "text-blue-600 hover:text-blue-800" %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                  <%= number_with_delimiter(data[:consumption].round(2)) %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                  <%= number_with_delimiter(data[:property_value]) %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-right">
+                  <span class="<%= intensity_color_class(data[:intensity], @intensity_data) %>">
+                    <%= number_with_delimiter(data[:intensity].round(4)) %> <%= data[:unit] %>
+                  </span>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="bg-white shadow rounded-lg p-6">
+        <p class="text-gray-500 text-center">No consumers with valid property values found.</p>
+      </div>
+    <% end %>
+  <% end %>
+</div>

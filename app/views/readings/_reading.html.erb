@@ -1,0 +1,27 @@
+<tr id="<%= dom_id(reading) %>">
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+    <%= reading.timestamp.strftime("%Y-%m-%d %H:%M") %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+    <%= reading.value_abs ? number_with_delimiter(reading.value_abs.round(2)) : "-" %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium
+    <%= reading.value_rel && reading.value_rel < 0 ? 'text-red-600' : 'text-green-600' %>">
+    <%= reading.value_rel ? number_with_delimiter(reading.value_rel.round(2)) : "-" %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-right
+    <% calc_val = reading.calculated_relative_value %>
+    <%= calc_val && calc_val < 0 ? 'text-red-600' : 'text-green-600' %>">
+    <%= calc_val ? number_with_delimiter(calc_val.round(2)) : "-" %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+    <%= reading.who %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+    <%= (reading.confidence * 100).round %>%
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+    <%= link_to "Edit", edit_reading_path(reading), class: "text-indigo-600 hover:text-indigo-900 mr-4" %>
+    <%= link_to "Delete", reading, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-red-600 hover:text-red-900" %>
+  </td>
+</tr>

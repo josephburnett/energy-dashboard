@@ -1,0 +1,46 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900">Net Zero Dashboard</h1>
+  </div>
+
+  <%= turbo_frame_tag "dashboard_filters" do %>
+    <%= form_with url: net_zero_dashboard_path, method: :get, data: { turbo_frame: "dashboard_content" }, class: "bg-white shadow rounded-lg p-4 mb-6" do |f| %>
+      <div class="flex flex-wrap gap-4 items-end">
+        <div>
+          <%= f.label :account_id, "Account", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :account_id,
+              options_from_collection_for_select(@accounts, :id, :name, @selected_account_id),
+              { include_blank: "All Accounts" },
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :consumer_id, "Consumer", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :consumer_id,
+              options_from_collection_for_select(@consumers, :id, :name, @selected_consumer_id),
+              { include_blank: "All Consumers" },
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :start_date, "From", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.date_field :start_date, value: @start_date, class: "mt-1 block rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :end_date, "To", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.date_field :end_date, value: @end_date, class: "mt-1 block rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= f.submit "Apply Filters", class: "bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2" %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= turbo_frame_tag "dashboard_content" do %>
+    <%= render "dashboards/totals_summary", totals: @net_zero_data[:totals] %>
+    <%= render "dashboards/net_zero_chart", data: @net_zero_data %>
+  <% end %>
+</div>

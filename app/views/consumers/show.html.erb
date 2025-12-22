@@ -1,0 +1,71 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900"><%= @consumer.name %></h1>
+    <%= link_to "Edit", edit_consumer_path(@consumer), class: "bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50" %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">Properties</h2>
+    <dl class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Square Feet</dt>
+        <dd class="mt-1 text-lg text-gray-900"><%= number_with_delimiter(@consumer.square_feet) || "-" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Occupants</dt>
+        <dd class="mt-1 text-lg text-gray-900"><%= @consumer.occupants || "-" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Operating Hours</dt>
+        <dd class="mt-1 text-lg text-gray-900"><%= @consumer.operating_hours || "-" %></dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h2 class="text-xl font-semibold text-gray-900">Associated Meters</h2>
+    </div>
+    <% if @meters.any? %>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Canonical</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @meters.each do |meter| %>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <%= link_to meter.name, meter, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 py-1 text-xs font-medium rounded-full
+                  <%= case meter.meter_type
+                      when 'consumption' then 'bg-red-100 text-red-800'
+                      when 'production' then 'bg-green-100 text-green-800'
+                      when 'bank' then 'bg-blue-100 text-blue-800'
+                      end %>">
+                  <%= meter.meter_type.titleize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= link_to meter.account.name, meter.account, class: "text-blue-600 hover:text-blue-800" %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= meter.canonical ? "Yes" : "No" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="px-6 py-4 text-gray-500">No meters associated with this consumer.</p>
+    <% end %>
+  </div>
+
+  <%= link_to "Back to Consumers", consumers_path, class: "text-gray-600 hover:text-gray-900" %>
+</div>

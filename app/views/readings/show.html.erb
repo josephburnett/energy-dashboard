@@ -1,0 +1,44 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900">Reading Details</h1>
+    <%= link_to "Edit", edit_reading_path(@reading), class: "bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50" %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Meter</dt>
+        <dd class="mt-1 text-gray-900"><%= link_to @reading.meter.name, @reading.meter, class: "text-blue-600 hover:text-blue-800" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Timestamp</dt>
+        <dd class="mt-1 text-gray-900"><%= @reading.timestamp.strftime("%Y-%m-%d %H:%M:%S") %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Absolute Value</dt>
+        <dd class="mt-1 text-gray-900"><%= @reading.value_abs ? number_with_delimiter(@reading.value_abs.round(4)) : "-" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Relative Value</dt>
+        <dd class="mt-1 text-gray-900"><%= @reading.value_rel ? number_with_delimiter(@reading.value_rel.round(4)) : "-" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Calculated Relative Value</dt>
+        <dd class="mt-1 text-gray-900">
+          <% calc_val = @reading.calculated_relative_value %>
+          <%= calc_val ? number_with_delimiter(calc_val.round(4)) : "-" %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Who</dt>
+        <dd class="mt-1 text-gray-900"><%= @reading.who %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Confidence</dt>
+        <dd class="mt-1 text-gray-900"><%= (@reading.confidence * 100).round %>%</dd>
+      </div>
+    </dl>
+  </div>
+
+  <%= link_to "Back to Meter", @reading.meter, class: "text-gray-600 hover:text-gray-900" %>
+</div>
